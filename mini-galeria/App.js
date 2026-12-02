@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as ImagePicker from 'expo-image-picker';
 
 export default function App() {
-  const [foto, setFoto] = useState(null);
+  const [fotos, setFotos] = useState([]);
 
   const escolherFoto = async () => {
     const resultado = await ImagePicker.launchImageLibraryAsync({
@@ -13,7 +13,8 @@ export default function App() {
     });
 
     if (!resultado.canceled) {
-      setFoto(resultado.assets[0].uri);
+      const uri = resultado.assets[0].uri;
+      setFotos((atuais) => [...atuais, uri]);
     }
   };
 
@@ -26,7 +27,13 @@ export default function App() {
         <Text style={styles.textoBotao}>Escolher foto</Text>
       </TouchableOpacity>
 
-      {foto && <Image source={{ uri: foto }} style={styles.foto} />}
+      <Text style={styles.contador}>Fotos: {fotos.length}</Text>
+
+      <View style={styles.fila}>
+        {fotos.map((uri) => (
+          <Image key={uri} source={{ uri }} style={styles.miniatura} />
+        ))}
+      </View>
     </View>
   );
 }
@@ -48,5 +55,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   textoBotao: { color: '#FFFFFF', fontWeight: 'bold' },
-  foto: { width: 250, height: 250, borderRadius: 12 },
+  contador: { marginBottom: 12 },
+  fila: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  miniatura: { width: 80, height: 80, borderRadius: 8 },
 });
