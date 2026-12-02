@@ -1,10 +1,25 @@
 import { useState } from 'react';
-import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  FlatList,
+  TouchableOpacity,
+  StyleSheet,
+  useWindowDimensions,
+} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as ImagePicker from 'expo-image-picker';
 
+const COLUNAS = 3;
+const MARGEM = 2;
+const PADDING = 16;
+
 export default function App() {
   const [fotos, setFotos] = useState([]);
+  const { width } = useWindowDimensions();
+
+  const tamanho = (width - PADDING * 2) / COLUNAS - MARGEM * 2;
 
   const escolherFoto = async () => {
     const resultado = await ImagePicker.launchImageLibraryAsync({
@@ -29,11 +44,23 @@ export default function App() {
 
       <Text style={styles.contador}>Fotos: {fotos.length}</Text>
 
-      <View style={styles.fila}>
-        {fotos.map((uri) => (
-          <Image key={uri} source={{ uri }} style={styles.miniatura} />
-        ))}
-      </View>
+      <FlatList
+        style={styles.lista}
+        data={fotos}
+        numColumns={COLUNAS}
+        keyExtractor={(uri) => uri}
+        renderItem={({ item }) => (
+          <Image
+            source={{ uri: item }}
+            style={{
+              width: tamanho,
+              height: tamanho,
+              margin: MARGEM,
+              borderRadius: 6,
+            }}
+          />
+        )}
+      />
     </View>
   );
 }
@@ -44,7 +71,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     paddingTop: 60,
-    paddingHorizontal: 16,
+    paddingHorizontal: PADDING,
   },
   titulo: { fontSize: 22, fontWeight: 'bold', marginBottom: 16 },
   botao: {
@@ -56,6 +83,5 @@ const styles = StyleSheet.create({
   },
   textoBotao: { color: '#FFFFFF', fontWeight: 'bold' },
   contador: { marginBottom: 12 },
-  fila: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  miniatura: { width: 80, height: 80, borderRadius: 8 },
+  lista: { width: '100%' },
 });
