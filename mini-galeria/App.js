@@ -14,7 +14,7 @@ export default function App() {
 
     if (!resultado.canceled) {
       const uri = resultado.assets[0].uri;
-      setFotos((atuais) => [...atuais, uri]);
+      setFotos((atuais) => [uri, ...atuais]);
     }
   };
 
