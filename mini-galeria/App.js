@@ -5,6 +5,7 @@ import {
   Image,
   FlatList,
   TouchableOpacity,
+  Alert,
   StyleSheet,
   useWindowDimensions,
 } from 'react-native';
@@ -21,16 +22,32 @@ export default function App() {
 
   const tamanho = (width - PADDING * 2) / COLUNAS - MARGEM * 2;
 
+  const adicionarFoto = (resultado) => {
+    if (!resultado.canceled) {
+      const uri = resultado.assets[0].uri;
+      setFotos((atuais) => [uri, ...atuais]);
+    }
+  };
+
   const escolherFoto = async () => {
     const resultado = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       quality: 0.7,
     });
+    adicionarFoto(resultado);
+  };
 
-    if (!resultado.canceled) {
-      const uri = resultado.assets[0].uri;
-      setFotos((atuais) => [uri, ...atuais]);
+  const tirarFoto = async () => {
+    const permissao = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permissao.granted) {
+      Alert.alert('Permissão negada', 'É preciso permitir o acesso à câmara.');
+      return;
     }
+
+    const resultado = await ImagePicker.launchCameraAsync({
+      quality: 0.7,
+    });
+    adicionarFoto(resultado);
   };
 
   return (
@@ -38,9 +55,14 @@ export default function App() {
       <StatusBar style="dark" />
       <Text style={styles.titulo}>Mini-galeria</Text>
 
-      <TouchableOpacity style={styles.botao} onPress={escolherFoto}>
-        <Text style={styles.textoBotao}>Escolher foto</Text>
-      </TouchableOpacity>
+      <View style={styles.botoes}>
+        <TouchableOpacity style={styles.botao} onPress={tirarFoto}>
+          <Text style={styles.textoBotao}>Tirar foto</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.botao} onPress={escolherFoto}>
+          <Text style={styles.textoBotao}>Escolher da galeria</Text>
+        </TouchableOpacity>
+      </View>
 
       <Text style={styles.contador}>Fotos: {fotos.length}</Text>
 
@@ -74,12 +96,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: PADDING,
   },
   titulo: { fontSize: 22, fontWeight: 'bold', marginBottom: 16 },
+  botoes: { flexDirection: 'row', gap: 10, marginBottom: 16 },
   botao: {
     backgroundColor: '#2F5BDB',
     paddingVertical: 12,
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     borderRadius: 8,
-    marginBottom: 16,
   },
   textoBotao: { color: '#FFFFFF', fontWeight: 'bold' },
   contador: { marginBottom: 12 },
