@@ -11,10 +11,26 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as ImagePicker from 'expo-image-picker';
+import { File, Directory, Paths } from 'expo-file-system';
 
 const COLUNAS = 3;
 const MARGEM = 2;
 const PADDING = 16;
+
+// fora do componente: a pasta onde as fotos ficam
+const pasta = new Directory(Paths.document, 'fotos');
+
+async function guardarNaPasta(uri) {
+  pasta.create({ idempotent: true });
+
+  const origem = new File(uri);
+  const extensao = uri.split('.').pop();
+  const nome = `${Date.now()}.${extensao}`;
+  const destino = new File(pasta, nome);
+
+  await origem.copy(destino);
+  return destino.uri;
+}
 
 export default function App() {
   const [fotos, setFotos] = useState([]);
@@ -22,11 +38,12 @@ export default function App() {
 
   const tamanho = (width - PADDING * 2) / COLUNAS - MARGEM * 2;
 
-  const adicionarFoto = (resultado) => {
-    if (!resultado.canceled) {
-      const uri = resultado.assets[0].uri;
-      setFotos((atuais) => [uri, ...atuais]);
-    }
+  const adicionarFoto = async (resultado) => {
+    if (resultado.canceled) return;
+
+    const uriGuardado = await guardarNaPasta(resultado.assets[0].uri);
+    const nova = { id: uriGuardado, uri: uriGuardado };
+    setFotos((atuais) => [nova, ...atuais]);
   };
 
   const escolherFoto = async () => {
@@ -34,7 +51,7 @@ export default function App() {
       mediaTypes: ['images'],
       quality: 0.7,
     });
-    adicionarFoto(resultado);
+    await adicionarFoto(resultado);
   };
 
   const tirarFoto = async () => {
@@ -47,7 +64,7 @@ export default function App() {
     const resultado = await ImagePicker.launchCameraAsync({
       quality: 0.7,
     });
-    adicionarFoto(resultado);
+    await adicionarFoto(resultado);
   };
 
   return (
@@ -70,10 +87,10 @@ export default function App() {
         style={styles.lista}
         data={fotos}
         numColumns={COLUNAS}
-        keyExtractor={(uri) => uri}
+        keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <Image
-            source={{ uri: item }}
+            source={{ uri: item.uri }}
             style={{
               width: tamanho,
               height: tamanho,
