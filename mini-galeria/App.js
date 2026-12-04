@@ -4,6 +4,7 @@ import {
   Text,
   Image,
   FlatList,
+  Pressable,
   TouchableOpacity,
   Alert,
   StyleSheet,
@@ -79,6 +80,20 @@ export default function App() {
     await adicionarFoto(resultado);
   };
 
+  const apagarFoto = (foto) => {
+    Alert.alert('Apagar foto?', 'Não dá para desfazer.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Apagar',
+        style: 'destructive',
+        onPress: () => {
+          new File(foto.uri).delete();
+          setFotos((atuais) => atuais.filter((f) => f.id !== foto.id));
+        },
+      },
+    ]);
+  };
+
   return (
     <View style={styles.container}>
       <StatusBar style="dark" />
@@ -101,15 +116,17 @@ export default function App() {
         numColumns={COLUNAS}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <Image
-            source={{ uri: item.uri }}
-            style={{
-              width: tamanho,
-              height: tamanho,
-              margin: MARGEM,
-              borderRadius: 6,
-            }}
-          />
+          <Pressable onLongPress={() => apagarFoto(item)}>
+            <Image
+              source={{ uri: item.uri }}
+              style={{
+                width: tamanho,
+                height: tamanho,
+                margin: MARGEM,
+                borderRadius: 6,
+              }}
+            />
+          </Pressable>
         )}
       />
     </View>
