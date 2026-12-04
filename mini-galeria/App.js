@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -37,6 +37,18 @@ export default function App() {
   const { width } = useWindowDimensions();
 
   const tamanho = (width - PADDING * 2) / COLUNAS - MARGEM * 2;
+
+  useEffect(() => {
+    pasta.create({ idempotent: true });
+
+    const guardadas = pasta
+      .list()
+      .filter((item) => item instanceof File)
+      .sort((a, b) => b.name.localeCompare(a.name))
+      .map((f) => ({ id: f.uri, uri: f.uri }));
+
+    setFotos(guardadas);
+  }, []);
 
   const adicionarFoto = async (resultado) => {
     if (resultado.canceled) return;
